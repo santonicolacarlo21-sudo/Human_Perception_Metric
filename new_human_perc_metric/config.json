@@ -1,0 +1,63 @@
+{
+    "name": "metric_resnet_True_human_perc",
+    "n_gpu": 1,
+
+    "arch": {
+        "type": "SiameseNetwork",
+        "args": {
+            "backbone": "resnet50",
+            "embedding_dim": 128,
+            "pretrained": true,
+            "freeze": false
+        }
+    },
+    "data_loader": {
+        "type": "SiameseDataLoader",
+        "args": {
+            "json_path": "new_human_perc_metric/dataset/labels.json",
+            "orig_dir_train": "new_human_perc_metric/dataset/original/train",
+            "recon_dir_train": "new_human_perc_metric/dataset/reconstructed/train",
+            "orig_dir_val": "new_human_perc_metric/dataset/original/val",
+            "recon_dir_val": "new_human_perc_metric/dataset/reconstructed/val",
+            "batch_size": 32,
+            "shuffle": true,
+            "validation_split": 0.0,
+            "num_workers": 2,
+            "json_test": "new_human_perc_metric/dataset/labels.json",
+            "orig_test_dir": "new_human_perc_metric/dataset/original/test",
+            "recon_test_dir": "new_human_perc_metric/dataset/reconstructed/test",
+            "hum_perc": true
+        }
+    },
+    "optimizer": {
+        "type": "Adam",
+        "args":{
+            "lr": 0.0001,
+            "weight_decay": 1e-4,
+            "amsgrad": true
+        }
+    },
+    "loss": "contrastive_loss",
+    "metrics": [
+        "accuracy_siamese"
+    ],
+    "lr_scheduler": {
+        "type": "StepLR",
+        "args": {
+            "step_size": 25,
+            "gamma": 0.1
+        }
+    },
+    "trainer": {
+        "epochs": 50,
+
+        "save_dir": "new_human_perc_metric/saved/",
+        "save_period": 1,
+        "verbosity": 2,
+        
+        "monitor": "min val_loss",
+        "early_stop": 40,
+
+        "tensorboard": true
+    }
+}

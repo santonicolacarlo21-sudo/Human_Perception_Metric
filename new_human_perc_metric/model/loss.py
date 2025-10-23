@@ -1,0 +1,18 @@
+import torch
+import torch.nn.functional as F
+
+
+class ContrastiveLoss(torch.nn.Module):
+
+    def __init__(self, margin=.5, **kwargs):
+        super(ContrastiveLoss, self).__init__()
+        self.margin = margin
+        # self.metric = metric
+        self.distance = torch.nn.PairwiseDistance(p=2)
+
+    def forward(self, out0, out1, label):
+        # invert label logic: 1 = simili, 0 = diversi
+        gt = 1.0 - label.float()  
+        D = self.distance(out0, out1).float().squeeze()
+        loss = gt * 0.5 * torch.pow(D, 2) + (1 - gt) * 0.5 * torch.pow(torch.clamp(self.margin - D, min=0.0), 2)
+        return loss.mean()
